@@ -121,8 +121,20 @@ loan for the same book (rule 3) or when all copies are out (rule 2).
 5. Deleting an author with books, a book with loans, or a member with loans -> rejected
    with a clear message instead of a database 500.
 
-## API collection
+## Postman
 
-`library.http` contains every endpoint and a request for every error case (400, 404,
-409 rules, and delete conflicts). Run it top-to-bottom against a freshly seeded
-database from IntelliJ HTTP Client or VS Code REST Client.
+Import `postman/01-library.postman_collection.json` directly in Postman
+(**File -> Import**). `baseUrl` defaults to `http://localhost:8080`; change the
+collection variable if your port is different.
+
+The collection captures created ids automatically (`authorId`, `bookId`,
+`memberAId`, `loanId`, ...), so no manual editing is needed. Open it and run the
+folders top-to-bottom, or use the **Collection Runner** against a freshly seeded
+database. It contains 73 requests and 113 assertions covering CRUD, validation,
+404s, all four business rules, delete conflicts and 405/unknown paths.
+
+## .http collection
+
+`library.http` contains the same endpoints and error cases for IntelliJ HTTP
+Client or VS Code REST Client. Run it top-to-bottom against a freshly seeded
+database.
