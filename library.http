@@ -1,0 +1,402 @@
+@baseUrl = http://localhost:8080
+
+# =====================================================================
+# 01-library - every endpoint + every error case
+# Run top-to-bottom against a freshly seeded database (schema.sql).
+# Seeded rows: authors 1-2, books 1-2, members 1-2, loans 1-2.
+# =====================================================================
+
+# ----------------------------- AUTHORS -----------------------------
+
+### GET all authors (200)
+GET {{baseUrl}}/api/authors
+
+### GET author by id (200)
+GET {{baseUrl}}/api/authors/1
+
+### GET author by id, not found (404)
+GET {{baseUrl}}/api/authors/999999
+
+### GET author books (200)
+GET {{baseUrl}}/api/authors/1/books
+
+### GET author books, author not found (404)
+GET {{baseUrl}}/api/authors/999999/books
+
+### GET author books, invalid id type (400)
+GET {{baseUrl}}/api/authors/abc/books
+
+### POST author, valid (201) -> creates author 3
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "Test Author",
+  "country": "Egypt"
+}
+
+### POST author, validation error: name required (400 with fields)
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "country": "Egypt"
+}
+
+### POST author, to be deleted (201) -> creates author 4
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "Delete Me",
+  "country": "Egypt"
+}
+
+### PUT author, valid (200)
+PUT {{baseUrl}}/api/authors/3
+Content-Type: application/json
+
+{
+  "name": "Updated Author",
+  "country": "Jordan"
+}
+
+### PUT author, not found (404)
+PUT {{baseUrl}}/api/authors/999999
+Content-Type: application/json
+
+{
+  "name": "Nobody"
+}
+
+### DELETE author that has books (409)
+DELETE {{baseUrl}}/api/authors/1
+
+### DELETE unreferenced author (204)
+DELETE {{baseUrl}}/api/authors/4
+
+### DELETE already deleted author (404)
+DELETE {{baseUrl}}/api/authors/4
+
+# ------------------------------ BOOKS ------------------------------
+
+### GET all books (200)
+GET {{baseUrl}}/api/books
+
+### GET book by id (200)
+GET {{baseUrl}}/api/books/1
+
+### GET book by id, not found (404)
+GET {{baseUrl}}/api/books/999999
+
+### POST book, valid one-copy book for rules (201) -> creates book 3
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Rule Book",
+  "isbn": "1111111111111",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 3
+}
+
+### POST book, unreferenced book to delete (201) -> creates book 4
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Delete Me Book",
+  "isbn": "2222222222222",
+  "publishedYear": 2021,
+  "copies": 1,
+  "authorId": 3
+}
+
+### POST book, duplicate isbn (409)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Duplicate",
+  "isbn": "1111111111111",
+  "publishedYear": 2022,
+  "copies": 1,
+  "authorId": 3
+}
+
+### POST book, validation error: all fields missing (400 with fields)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+}
+
+### POST book, validation error: year out of range and copies < 1 (400 with fields)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Bad Year",
+  "isbn": "3333333333333",
+  "publishedYear": 1449,
+  "copies": 0,
+  "authorId": 3
+}
+
+### POST book, author not found (404)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "No Author",
+  "isbn": "4444444444444",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 999999
+}
+
+### PUT book, valid (200)
+PUT {{baseUrl}}/api/books/3
+Content-Type: application/json
+
+{
+  "title": "Rule Book Updated",
+  "isbn": "1111111111111",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 3
+}
+
+### PUT book, isbn already used by another book (409)
+PUT {{baseUrl}}/api/books/3
+Content-Type: application/json
+
+{
+  "title": "Rule Book Updated",
+  "isbn": "9780385264662",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 3
+}
+
+### PUT book, not found (404)
+PUT {{baseUrl}}/api/books/999999
+Content-Type: application/json
+
+{
+  "title": "Nobody",
+  "isbn": "5555555555555",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 3
+}
+
+### DELETE book that has loans (409)
+DELETE {{baseUrl}}/api/books/1
+
+### DELETE unreferenced book (204)
+DELETE {{baseUrl}}/api/books/4
+
+### DELETE already deleted book (404)
+DELETE {{baseUrl}}/api/books/4
+
+# ----------------------------- MEMBERS -----------------------------
+
+### GET all members (200)
+GET {{baseUrl}}/api/members
+
+### GET member by id (200)
+GET {{baseUrl}}/api/members/1
+
+### GET member by id, not found (404)
+GET {{baseUrl}}/api/members/999999
+
+### GET member loans (200)
+GET {{baseUrl}}/api/members/1/loans
+
+### GET member loans, member not found (404)
+GET {{baseUrl}}/api/members/999999/loans
+
+### POST member A (201) -> creates member 3
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Member A",
+  "email": "member.a@example.com"
+}
+
+### POST member B (201) -> creates member 4
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Member B",
+  "email": "member.b@example.com",
+  "joinedOn": "2026-01-15"
+}
+
+### POST member to delete (201) -> creates member 5
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Delete Me Member",
+  "email": "delete.member@example.com"
+}
+
+### POST member, validation error: name and email required (400 with fields)
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+}
+
+### POST member, validation error: invalid email (400 with fields)
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Bad Email",
+  "email": "not-an-email"
+}
+
+### PUT member, valid (200)
+PUT {{baseUrl}}/api/members/3
+Content-Type: application/json
+
+{
+  "name": "Member A Updated",
+  "email": "member.a.updated@example.com",
+  "joinedOn": "2026-01-10"
+}
+
+### PUT member, not found (404)
+PUT {{baseUrl}}/api/members/999999
+Content-Type: application/json
+
+{
+  "name": "Nobody",
+  "email": "nobody@example.com"
+}
+
+### DELETE member that has loans (409)
+DELETE {{baseUrl}}/api/members/1
+
+### DELETE unreferenced member (204)
+DELETE {{baseUrl}}/api/members/5
+
+### DELETE already deleted member (404)
+DELETE {{baseUrl}}/api/members/5
+
+# ------------------------------ LOANS ------------------------------
+
+### GET all loans (200)
+GET {{baseUrl}}/api/loans
+
+### GET loan by id (200)
+GET {{baseUrl}}/api/loans/1
+
+### GET loan by id, not found (404)
+GET {{baseUrl}}/api/loans/999999
+
+### GET loan by id, invalid id type (400)
+GET {{baseUrl}}/api/loans/abc
+
+### POST loan, validation error: bookId and memberId required (400 with fields)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+}
+
+### POST loan, book not found (404)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 999999,
+  "memberId": 3
+}
+
+### POST loan, member not found (404)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "memberId": 999999
+}
+
+### POST loan, valid (201) -> creates loan 3 (book 3 has 1 copy)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "memberId": 3
+}
+
+### POST loan, rule 3: same member borrows the same book again while active (409)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "memberId": 3
+}
+
+### POST loan, rule 2: all copies are out (409)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "memberId": 4
+}
+
+### PUT loan return, marks book returned (200)
+PUT {{baseUrl}}/api/loans/3/return
+
+### PUT loan return, rule 4: already returned (409)
+PUT {{baseUrl}}/api/loans/3/return
+
+### PUT loan return, loan not found (404)
+PUT {{baseUrl}}/api/loans/999999/return
+
+### POST loan, copy now free after return (201) -> creates loan 4
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 3,
+  "memberId": 4
+}
+
+### GET member 3 loans (200)
+GET {{baseUrl}}/api/members/3/loans
+
+### DELETE loan (204)
+DELETE {{baseUrl}}/api/loans/4
+
+### GET deleted loan (404)
+GET {{baseUrl}}/api/loans/4
+
+### DELETE already deleted loan (404)
+DELETE {{baseUrl}}/api/loans/4
+
+### DELETE book 3, referenced by loans (409)
+DELETE {{baseUrl}}/api/books/3
+
+### DELETE member 3, referenced by loans (409)
+DELETE {{baseUrl}}/api/members/3
+
+### DELETE author 3, referenced by books (409)
+DELETE {{baseUrl}}/api/authors/3
+
+### POST loan with malformed JSON (400)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{oops
