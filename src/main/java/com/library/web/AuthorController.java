@@ -1,7 +1,9 @@
 package com.library.web;
 
 import com.library.service.AuthorService;
+import com.library.service.BookService;
 import com.library.web.dto.AuthorDto;
+import com.library.web.dto.BookDto;
 import com.library.web.dto.CreateAuthorRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,9 +26,11 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorService service;
+    private final BookService bookService;
 
-    public AuthorController(AuthorService service) {
+    public AuthorController(AuthorService service, BookService bookService) {
         this.service = service;
+        this.bookService = bookService;
     }
 
     @GetMapping
@@ -56,5 +60,10 @@ public class AuthorController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @GetMapping("/{id}/books")
+    public List<BookDto> findBooks(@PathVariable Long id) {
+        return bookService.findByAuthor(id);
     }
 }
